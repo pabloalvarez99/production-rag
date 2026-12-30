@@ -62,9 +62,35 @@ class TestTokenizer:
 
     def test_lowercase_off_keeps_case_distinct(self) -> None:
         tokenizer = Bm25Tokenizer(lowercase=False, stopwords="none")
-        # The regex alphabet is lowercase, so uppercase text yields no terms at
-        # all. Surprising enough to pin: casefolding is effectively mandatory.
-        assert tokenizer.tokenize("Qdrant") == ["drant"]
+        assert tokenizer.tokenize("Qdrant qdrant") == ["Qdrant", "qdrant"]
+
+    @pytest.mark.parametrize(
+        ("text", "terms"),
+        [
+            ("El año de retención", ["el", "año", "de", "retención"]),
+            ("Señal en la MONTAÑA", ["señal", "en", "la", "montaña"]),
+            ("naïve Müller café", ["naïve", "müller", "café"]),
+            ("договор аренды", ["договор", "аренды"]),
+            ("código-único v1.2_ñ", ["código-único", "v1.2_ñ"]),
+        ],
+    )
+    def test_keeps_words_with_non_ascii_letters_whole(self, text: str, terms: list[str]) -> None:
+        # They used to be cut at every accent ("año" -> "o") or lost altogether.
+        assert Bm25Tokenizer(stopwords="none").tokenize(text) == terms
+
+    def test_composed_and_decomposed_accents_are_the_same_term(self) -> None:
+        # PDFs and macOS file tools often write "ñ" as "n" plus a combining tilde.
+        tokenizer = Bm25Tokenizer(stopwords="none")
+        assert tokenizer.tokenize("an\u0303o retencio\u0301n") == ["año", "retención"]
+
+    def test_accented_words_do_not_match_through_their_fragments(self) -> None:
+        # "año" and "niño" both used to become a term "o".
+        encoder = Bm25Encoder(tokenizer=Bm25Tokenizer(stopwords="none"))
+        encoder.fit(["el niño duerme", "vence cada año"])
+        wrong, right = encoder.encode_documents(["el niño duerme", "vence cada año"])
+        query = encoder.encode_query("año")
+        assert query.dot(wrong) == 0.0
+        assert query.dot(right) > 0.0
 
     @pytest.mark.parametrize("name", ["none", ""])
     def test_stopwords_can_be_disabled_by_name(self, name: str) -> None:

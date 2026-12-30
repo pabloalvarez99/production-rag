@@ -42,7 +42,7 @@ import structlog
 from production_rag.config_loader import GenerationConfig
 from production_rag.generation.prompts import ABSTAIN_TOKEN, ChatMessage, parse_context_blocks
 
-_WORD = re.compile(r"[a-z0-9]+")
+_WORD = re.compile(r"[^\W_]+")
 _QUESTION_HEADER = "Question:"
 _QUESTION_STOPWORDS = frozenset(
     {
