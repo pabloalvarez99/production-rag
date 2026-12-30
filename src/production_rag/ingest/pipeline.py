@@ -1,14 +1,22 @@
 """The ingest pipeline: corpus directory to points in a collection.
 
     documents -> sections -> chunks -> fit BM25 -> (skip unchanged)
-              -> dense + sparse vectors -> upsert
+              -> dense + sparse vectors -> upsert -> delete replaced chunks
 
-Two properties are worth more than the code that implements them:
+Three properties are worth more than the code that implements them:
 
 **Idempotent.** A point id is a UUID5 over path, chunk index and content hash, so
 re-running over an unchanged corpus rewrites the same points. Nothing
 duplicates, and an edited paragraph lands on a new id instead of leaving a stale
 vector under a fresh payload.
+
+**A document has one generation.** The new id does not overwrite the old point, so
+after the upsert the run deletes the points of every walked document that its
+current text no longer produces. Without that, a corrected document would go on
+being cited with its previous text. The delete comes last: an interrupted run
+leaves extra text, never a missing document. Files that are gone from the source
+are reported, and deleted only with ``prune``, because two corpora may share a
+collection.
 
 **Incremental by default.** Embedding is the only step in this project that
 spends real money. Chunks whose point id is already in the collection are never
@@ -78,6 +86,10 @@ class IngestResult:
     chunks_skipped_unchanged: int = 0
     chunks_embedded: int = 0
     chunks_upserted: int = 0
+    # Points removed because their document was edited, or was pruned.
+    chunks_deleted: int = 0
+    # Documents in the collection that this source does not have.
+    documents_missing: int = 0
     points_in_collection: int = 0
     collection_created: bool = False
     sparse_enabled: bool = False
@@ -121,6 +133,7 @@ def run_ingest(
     recreate: bool = False,
     incremental: bool | None = None,
     dry_run: bool = False,
+    prune: bool = False,
     ingest_run_id: str | None = None,
 ) -> IngestResult:
     """Ingest every document under *source_dir* into the vector store.
@@ -143,13 +156,17 @@ def run_ingest(
         dry_run: Walk and chunk only — no embedding call, no upsert, no
             connection to the store. This is the mode that costs nothing and
             answers "what would this corpus turn into?".
+        prune: Also delete the chunks of documents that are not under
+            *source_dir*. Off by default: it is wrong for a collection that holds
+            more than one corpus.
         ingest_run_id: Override the generated run id, for reproducible tests.
 
     Returns:
         An :class:`IngestResult` with every count from the run.
 
     Raises:
-        IngestError: No store was given for a non-dry run.
+        IngestError: No store was given for a non-dry run, or *prune* was asked
+            for a source with no documents.
         CorpusError: *source_dir* is missing or is not a directory.
         VectorStoreError: The collection could not be prepared or written.
         EmbeddingError: The embedding provider failed.
@@ -265,6 +282,11 @@ def run_ingest(
 
         collected.extend(chunks)
 
+    if prune and not counters.documents_scanned:
+        raise IngestError(
+            f"refusing to prune: {source_dir} has no documents, so every chunk would be deleted"
+        )
+
     # Statistics come from the whole walked corpus, including chunks an
     # incremental run will skip. Fitting on the delta instead would make today's
     # IDFs incomparable with the weights already in the collection, and the
@@ -288,6 +310,31 @@ def run_ingest(
 
     flush()
 
+    deleted = 0
+    missing: list[str] = []
+    if store is not None and not dry_run and not created:
+        current = {chunk.point_id for chunk in collected}
+        outdated: list[str] = []
+        absent: set[str] = set()
+        for point_id, source_path in store.stored_sources().items():
+            if source_path in counters.per_document:
+                if point_id not in current:
+                    outdated.append(point_id)
+            else:
+                absent.add(source_path)
+                if prune:
+                    outdated.append(point_id)
+        deleted = store.delete_points(outdated)
+        missing = sorted(absent)
+        if missing and not prune:
+            # Still searchable, still cited: say so rather than let a deleted file answer.
+            _log.warning(
+                "documents_missing_from_source",
+                count=len(missing),
+                source_paths=missing[:20],
+                hint="their chunks are still searchable; run with --prune to delete them",
+            )
+
     points = 0 if (dry_run or store is None) else store.count()
     result = IngestResult(
         ingest_run_id=run_id,
@@ -304,6 +351,8 @@ def run_ingest(
         chunks_skipped_unchanged=counters.chunks_skipped_unchanged,
         chunks_embedded=counters.chunks_embedded,
         chunks_upserted=counters.chunks_upserted,
+        chunks_deleted=deleted,
+        documents_missing=len(missing),
         points_in_collection=points,
         collection_created=created,
         sparse_enabled=sparse_enabled,

@@ -61,7 +61,8 @@ def build_parser() -> argparse.ArgumentParser:
         prog="python -m production_rag.ingest",
         description=(
             "Walk a corpus, chunk it, embed the chunks and upsert them into Qdrant. "
-            "Idempotent: re-running over unchanged files rewrites the same points."
+            "Idempotent: re-running over unchanged files rewrites the same points, "
+            "and an edited file replaces its previous chunks."
         ),
         epilog=(
             "The last line of stdout is a JSON summary. Exit codes: 0 ok, "
@@ -103,6 +104,14 @@ def build_parser() -> argparse.ArgumentParser:
         dest="recreate",
         action="store_true",
         help="Delete the collection before writing. DESTRUCTIVE; required to change vector size.",
+    )
+    parser.add_argument(
+        "--prune",
+        action="store_true",
+        help=(
+            "Also delete the chunks of documents that are no longer under --source. "
+            "Do not use it on a collection that holds more than one corpus."
+        ),
     )
     parser.add_argument(
         "--dry-run",
@@ -267,6 +276,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             recreate=args.recreate,
             incremental=args.incremental,
             dry_run=args.dry_run,
+            prune=args.prune,
         )
     except (CorpusError, IngestError, CollectionMismatchError) as exc:
         # A vector-size mismatch is a configuration decision, not a transient

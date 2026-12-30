@@ -6,8 +6,8 @@ Three ids, because they answer three different questions:
     *Which document is this?* Derived from the path relative to the corpus root,
     so it is stable across re-ingests and readable in a log line. Renaming a
     file changes its ``doc_id`` — that is the documented trade-off (see
-    ``data/raw/README.md``): a rename orphans the old chunks until a full
-    re-ingest.
+    ``data/raw/README.md``): a rename orphans the old chunks until an
+    ingest with ``--prune``.
 
 ``chunk_id``
     *Which chunk of that document?* ``<doc_id>:<index>`` with a zero-padded

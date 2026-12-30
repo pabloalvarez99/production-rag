@@ -7,6 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- `python -m production_rag.ingest --prune` deletes the chunks of files that are no longer in
+  the source. Without it the run reports them as `documents_missing`.
+
+### Fixed
+
+- Re-ingesting an edited document deletes its previous chunks (`chunks_deleted`). They used to
+  stay in the collection, so the old text could still be retrieved and cited.
+
 ## [0.3.0] - 2026-08-14
 
 ### Added

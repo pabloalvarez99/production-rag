@@ -187,8 +187,23 @@ rather than duplicating.
 
 Reach for it when the collection's vector dimensionality or its named-vector
 layout changed, since those cannot be altered in place. For a chunking change,
-a plain re-ingest is enough — but note it orphans the old chunk ids, which
-invalidates eval labels and previously stored citations.
+a plain re-ingest is enough: it replaces the chunks of every document it walks.
+Eval labels and previously stored citations then point at different text.
+
+### Edited, renamed or deleted documents
+
+A plain re-ingest replaces the chunks of an edited document. A renamed or deleted
+file is different: its old chunks stay searchable, and the summary counts it in
+`documents_missing`. To delete them:
+
+```bash
+docker compose run --rm api python -m production_rag.ingest --source data/raw --embedder fake --prune
+docker compose restart api
+```
+
+Do not use `--prune` on a collection that holds more than one corpus. The restart
+matters whenever `CACHE_ENABLED=true`, as in the demo stack: answers are cached in
+the API process, and one given before the ingest can be repeated until it restarts.
 
 ### Ingest failures
 

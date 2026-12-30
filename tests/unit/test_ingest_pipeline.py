@@ -203,6 +203,83 @@ def test_editing_a_document_only_re_embeds_that_document(corpus: Path) -> None:
     assert 0 < second.chunks_embedded < second.chunks_created
 
 
+def _texts(store: InMemoryVectorStore, source_path: str) -> str:
+    """Everything the collection still holds for one document."""
+    return "\n".join(
+        str(payload["text"])
+        for payload in store.points.values()
+        if payload["source_path"] == source_path
+    )
+
+
+def test_an_edited_document_does_not_keep_its_previous_text(corpus: Path) -> None:
+    # The old chunk used to stay under the same chunk_id, so a corrected document
+    # went on being retrieved, and cited, with the text it no longer has.
+    policy = corpus / "notes" / "policy.md"
+    policy.write_text(f"# Policy\n\nKeep records for 30 days. {BODY}\n", encoding="utf-8")
+    store = InMemoryVectorStore()
+    _run(corpus, store)
+
+    policy.write_text(f"# Policy\n\nKeep records for 90 days. {BODY}\n", encoding="utf-8")
+    second = _run(corpus, store)
+
+    assert "90 days" in _texts(store, "notes/policy.md")
+    assert "30 days" not in _texts(store, "notes/policy.md")
+    chunk_ids = [payload["chunk_id"] for payload in store.points.values()]
+    assert len(chunk_ids) == len(set(chunk_ids))
+    assert second.points_in_collection == second.chunks_created
+
+
+def test_a_shortened_document_drops_the_chunks_it_lost(corpus: Path) -> None:
+    store = InMemoryVectorStore()
+    _run(corpus, store)
+    (corpus / "guide" / "hybrid.md").write_text(f"## Why hybrid\n{BODY}\n", encoding="utf-8")
+    second = _run(corpus, store)
+    assert second.chunks_deleted > 0
+    assert second.points_in_collection == second.chunks_created
+
+
+def test_an_unchanged_corpus_deletes_nothing(corpus: Path) -> None:
+    store = InMemoryVectorStore()
+    _run(corpus, store)
+    second = _run(corpus, store)
+    assert second.chunks_deleted == 0
+    assert second.documents_missing == 0
+
+
+def test_a_removed_file_is_reported_and_kept_without_prune(corpus: Path) -> None:
+    # Two corpora may share a collection, so an absent file is not proof that its
+    # chunks are unwanted. The run says so instead of deciding.
+    store = InMemoryVectorStore()
+    _run(corpus, store)
+    (corpus / "top.txt").unlink()
+    second = _run(corpus, store)
+    assert second.documents_missing == 1
+    assert _texts(store, "top.txt")
+
+
+def test_prune_deletes_the_chunks_of_removed_files(corpus: Path) -> None:
+    store = InMemoryVectorStore()
+    _run(corpus, store)
+    (corpus / "top.txt").unlink()
+    second = _run(corpus, store, prune=True)
+    assert second.documents_missing == 1
+    assert second.chunks_deleted > 0
+    assert not _texts(store, "top.txt")
+    assert second.points_in_collection == second.chunks_created
+
+
+def test_prune_refuses_an_empty_source(corpus: Path, tmp_path: Path) -> None:
+    # A wrong --source must not empty the collection.
+    store = InMemoryVectorStore()
+    first = _run(corpus, store)
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    with pytest.raises(IngestError, match="no documents"):
+        _run(empty, store, prune=True)
+    assert store.count() == first.points_in_collection
+
+
 def test_recreate_clears_the_collection_first(corpus: Path) -> None:
     store = InMemoryVectorStore()
     first = _run(corpus, store)
