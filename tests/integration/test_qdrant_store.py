@@ -91,6 +91,23 @@ def test_reupsert_overwrites_rather_than_duplicates(store: QdrantStore) -> None:
     }
 
 
+def test_stored_sources_and_delete_points(store: QdrantStore) -> None:
+    embedder = FakeEmbeddingProvider()
+    chunks = _chunks()
+    store.ensure_collection(vector_size=embedder.dimensions)
+    store.upsert_chunks(
+        chunks,
+        embedder.embed_documents([chunk.embed_text for chunk in chunks]),
+        ingest_run_id="integration",
+        embedded_model=embedder.model,
+    )
+    assert store.stored_sources() == {chunk.point_id: "guide/qdrant.md" for chunk in chunks}
+
+    assert store.delete_points([chunks[0].point_id]) == 1
+    assert store.count() == len(chunks) - 1
+    assert chunks[0].point_id not in store.stored_sources()
+
+
 def test_vector_size_mismatch_is_refused(store: QdrantStore) -> None:
     store.ensure_collection(vector_size=FAKE_DIMENSIONS)
     with pytest.raises(CollectionMismatchError, match="recreate"):

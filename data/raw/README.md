@@ -44,8 +44,8 @@ Dotfiles and `node_modules` are excluded via `ingest.exclude_globs`.
 
   Without front matter, the first H1 becomes the title.
 - **Stable filenames.** `doc_id` is derived from the path relative to
-  `data/raw/`. Renaming a file orphans its old chunks until the next full
-  re-ingest.
+  `data/raw/`. Renaming or deleting a file leaves its old chunks
+  searchable until an ingest with `--prune`.
 
 ## Runtime access
 

@@ -44,8 +44,8 @@ produces the same ids and a stored citation still resolves.
 Two consequences follow, and the second is the nastier one:
 
 - **Renaming a file changes every id in it,** because `doc_id` hashes the path.
-  The old points are orphaned until a full re-ingest — nothing links the new
-  path to the old one.
+  The old points stay searchable: nothing links the new path to the old one. The
+  ingest run reports them as `documents_missing`, and `--prune` deletes them.
 - **Changing `chunk_size` or `chunk_overlap` keeps the ids and moves the text
   underneath them.** `chunk_id` is `<doc_id>:<index>`, so `…:0003` still exists
   after a re-chunk; it just holds a different passage. Eval labels and stored
@@ -130,9 +130,15 @@ Qdrant accepts only an unsigned integer or a UUID as a point id, so the citable
 The point id is **content-addressed**, which has a consequence worth stating
 plainly: re-ingesting unchanged content upserts the same point ids and is a
 no-op, but editing a paragraph produces a *new* point id. The old point is not
-overwritten — it is still there, holding the previous text under the same
-`chunk_id`. Until the ingest job deletes stale points for a re-ingested document,
-a collection can hold two generations of the same chunk.
+overwritten by the upsert, so the ingest job deletes it afterwards: for every
+document it walked, it removes the points that the current text no longer
+produces (`chunks_deleted` in the summary). Files that disappeared from the
+source are only reported, as `documents_missing`, because two corpora may share a
+collection; `--prune` deletes them.
+
+A consequence: `source_path` identifies a document inside a collection. Two
+corpora in one collection that both have a `README.md` at their root replace each
+other. Give each its own collection.
 
 Nothing about the hashing is process-dependent: Python's built-in `hash()` is
 salted per process and would produce different ids on every run, so every

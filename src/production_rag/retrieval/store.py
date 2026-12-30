@@ -53,6 +53,9 @@ DEFAULT_UPSERT_BATCH = 128
 """Points per upsert call. Large enough to amortise the round-trip, small enough
 that a failure is retryable without re-sending the whole corpus."""
 
+SCROLL_PAGE = 1000
+"""Points per page when listing a collection. Only ids and one short field travel."""
+
 DEFAULT_SEARCH_EF = 128
 """HNSW ``ef`` at query time; mirrors ``qdrant.search.hnsw_ef`` in the profile."""
 
@@ -125,6 +128,12 @@ class VectorStore(Protocol):
         sparse_vectors: Sequence[SparseVector] | None = None,
     ) -> int:
         """Write chunks and their vectors; return the number of points written."""
+
+    def stored_sources(self) -> dict[str, str]:
+        """Return the ``source_path`` of every stored point, keyed by point id."""
+
+    def delete_points(self, point_ids: Sequence[str]) -> int:
+        """Delete points by id; return how many ids were sent."""
 
     def count(self) -> int:
         """Exact number of points in the collection."""
@@ -457,6 +466,53 @@ class QdrantStore:
             ) from exc
         return written
 
+    def stored_sources(self) -> dict[str, str]:
+        """Return the ``source_path`` of every stored point, keyed by point id.
+
+        Reads one payload field and no vectors, so the cost is a few hundred bytes
+        per point. A point without a ``source_path`` was not written by this
+        pipeline and is left out, which keeps ingest from ever deleting it.
+        """
+        sources: dict[str, str] = {}
+        offset: Any = None
+        try:
+            while True:
+                records, offset = self._client.scroll(
+                    collection_name=self._collection,
+                    limit=SCROLL_PAGE,
+                    offset=offset,
+                    with_payload=["source_path"],
+                    with_vectors=False,
+                )
+                for record in records:
+                    source_path = (record.payload or {}).get("source_path")
+                    if isinstance(source_path, str):
+                        sources[str(record.id)] = source_path
+                if offset is None:
+                    return sources
+        except Exception as exc:  # noqa: BLE001 - client raises a wide family
+            raise VectorStoreError(
+                f"could not list points in {self._collection!r}: {type(exc).__name__}: {exc}"
+            ) from exc
+
+    def delete_points(self, point_ids: Sequence[str]) -> int:
+        """Delete points by id, in batches; return how many ids were sent."""
+        deleted = 0
+        try:
+            for batch in _batched(point_ids, self._batch):
+                self._client.delete(
+                    collection_name=self._collection,
+                    points_selector=models.PointIdsList(points=list(batch)),
+                    wait=self._wait,
+                )
+                deleted += len(batch)
+        except Exception as exc:  # noqa: BLE001 - client raises a wide family
+            raise VectorStoreError(
+                f"removing points of {self._collection!r} failed after {deleted}: "
+                f"{type(exc).__name__}: {exc}"
+            ) from exc
+        return deleted
+
     def count(self) -> int:
         """Exact point count, so a post-ingest assertion means something."""
         try:
@@ -698,6 +754,20 @@ class InMemoryVectorStore:
             if sparse_vectors is not None:
                 self._sparse[chunk.point_id] = sparse_vectors[index]
         return len(chunks)
+
+    def stored_sources(self) -> dict[str, str]:
+        """Return the ``source_path`` of every stored point, keyed by point id."""
+        return {
+            point_id: str(payload["source_path"]) for point_id, payload in self._points.items()
+        }
+
+    def delete_points(self, point_ids: Sequence[str]) -> int:
+        """Drop payloads and vectors; return how many ids were sent."""
+        for point_id in point_ids:
+            self._points.pop(point_id, None)
+            self._vectors.pop(point_id, None)
+            self._sparse.pop(point_id, None)
+        return len(point_ids)
 
     def count(self) -> int:
         """Number of stored points."""
