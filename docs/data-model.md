@@ -204,6 +204,10 @@ corpus-state dependency at query time — and Qdrant's `modifier: idf` must stay
 beyond what BM25 says. `configs/default.yaml` sets `modifier: none` for exactly
 that reason.
 
+A term is a run of letters and digits of any script, casefolded and NFC-normalised.
+Accents count: "retencion" does not match "retención". A collection ingested when
+words were still cut at accents needs one full ingest before accented queries match.
+
 The cost is **IDF drift**: term weights stored in the index reflect the corpus as
 it stood at the last full ingest. Add a batch of documents about one topic and
 the true IDF of its vocabulary drops, while the stored weights keep the old,

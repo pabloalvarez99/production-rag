@@ -44,6 +44,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from hashlib import sha1
 from typing import Protocol, runtime_checkable
+from unicodedata import normalize
 
 import structlog
 
@@ -52,12 +53,16 @@ _log = structlog.get_logger(__name__)
 BM25_METHOD = "bm25"
 """The only sparse method implemented. ``ingest.sparse.method`` must match it."""
 
-_TOKEN_RE = re.compile(r"[a-z0-9]+(?:[-_.][a-z0-9]+)*")
-"""Word characters, keeping internal ``-``, ``_`` and ``.`` joined.
+_TOKEN_RE = re.compile(r"[^\W_]+(?:[-_.][^\W_]+)*")
+"""Letters and digits of any script, keeping internal ``-``, ``_`` and ``.`` joined.
 
 Deliberate: ``text-embedding-3-small``, ``top_k`` and ``0.1`` are exactly the
 literal tokens the sparse branch exists to match. Splitting them into fragments
 would hand back the recall hole this module is here to close.
+
+``[^\\W_]`` and not ``[a-z0-9]``: the ASCII class cut words at every accent, so
+"año" and "niño" both became the term "o". On ASCII text the two give the same
+terms. Accents are significant: "retencion" does not match "retención".
 """
 
 _INDEX_MASK = 0x7FFF_FFFF
@@ -232,6 +237,8 @@ class Bm25Tokenizer:
     def tokenize(self, text: str) -> list[str]:
         """Return the terms of *text*, in order, stopwords removed."""
         source = text.casefold() if self._lowercase else text
+        # One spelling per word: a decomposed "ñ" (n + U+0303) would split it again.
+        source = normalize("NFC", source)
         return [token for token in _TOKEN_RE.findall(source) if token not in self._stopwords]
 
 
