@@ -187,3 +187,21 @@ def test_generation_does_not_claim_unimplemented_streaming_by_default() -> None:
     # The default moved when the config's declared surface was audited against
     # the synchronous, whole-answer query path that actually exists.
     assert GenerationConfig().stream is False
+
+
+@pytest.mark.parametrize(
+    ("body", "quoted"),
+    [
+        ("parsing through manuals is slow. Hybrid search helps.", "Hybrid search helps"),
+        ("parsing through manuals with hybrid search", "parsing through manuals"),
+        ("limit=None)\n```\nHybrid search helps.", "Hybrid search helps"),
+    ],
+)
+def test_fake_llm_quotes_a_whole_sentence_when_the_block_opens_mid_sentence(
+    body: str, quoted: str
+) -> None:
+    message = ChatMessage(role="user", content=f"[1] guide.md\n{body}\n\nQuestion: hybrid search?")
+
+    answer = FakeLLM().complete([message]).text
+
+    assert answer.startswith(quoted)
