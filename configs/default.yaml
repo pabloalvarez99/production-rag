@@ -308,21 +308,6 @@ generation:
   # docs/adr/0012-streamed-answers.md.
   stream: false
 
-# ---------------------------------------------------------------------------
-# Query result cache — optional in-process reuse of identical free-path answers.
-# status: LIVE (M7). Off in this production-shaped profile. The local compose
-# demo enables it with CACHE_ENABLED=true. Filters are part of the key so a
-# filtered answer can never serve an unfiltered query (ADR-0013).
-# ---------------------------------------------------------------------------
-cache:
-  enabled: false
-  max_entries: 256
-  # Note there is deliberately no `fail_open` here, unlike the rerank block. A
-  # failed reranker leaves a result that is correct in kind and ordered worse; a
-  # failed generator leaves nothing to substitute except an ungrounded answer,
-  # which is the exact thing this stage exists to refuse. Generation failures
-  # surface as 503 after the bounded retries above.
-
   citations:
     enabled: true
     # Inline markers referencing the ordinal of a retrieved chunk, e.g. [2].
@@ -360,6 +345,21 @@ cache:
     # stage is on and this budget binds when it is off (fusion returns
     # retrieval.top_k = 12).
     max_chunks_in_prompt: 8
+
+# ---------------------------------------------------------------------------
+# Query result cache — optional in-process reuse of identical free-path answers.
+# status: LIVE (M7). Off in this production-shaped profile. The local compose
+# demo enables it with CACHE_ENABLED=true. Filters are part of the key so a
+# filtered answer can never serve an unfiltered query (ADR-0013).
+# ---------------------------------------------------------------------------
+cache:
+  enabled: false
+  max_entries: 256
+  # Note there is deliberately no `fail_open` here, unlike the rerank block. A
+  # failed reranker leaves a result that is correct in kind and ordered worse; a
+  # failed generator leaves nothing to substitute except an ungrounded answer,
+  # which is the exact thing this stage exists to refuse. Generation failures
+  # surface as 503 after the bounded retries above.
 
 # ---------------------------------------------------------------------------
 # Qdrant — vector store topology.  status: LIVE. Both named vectors are created
