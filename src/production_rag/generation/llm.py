@@ -83,6 +83,7 @@ FAKE_MODEL = "fake-extractive-v1"
 """Recorded in the result, so an eval row can never be mistaken for a real run."""
 
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+_CODE_FENCE = re.compile(r"(?:```|~~~)[\w+-]*")
 
 
 def fake_chunks(text: str) -> tuple[str, ...]:
@@ -497,8 +498,19 @@ def _cited_sentence(sentence: str, marker: int) -> str:
 
 
 def _first_sentence(text: str) -> str:
-    """First sentence of *text*, collapsed onto one line."""
-    flat = " ".join(text.split())
-    if not flat:
+    """First whole sentence of *text*, collapsed onto one line.
+
+    A chunk that opens with overlap can begin in the middle of a sentence or of
+    a code block. A lowercase first letter is how that shows, so the first
+    sentence that does not start with one is quoted, and a code fence ends a
+    sentence. With nothing better, the opening text is quoted as it is.
+    """
+    sentences = [
+        sentence.strip()
+        for segment in _CODE_FENCE.split(text)
+        for sentence in _SENTENCE_END.split(" ".join(segment.split()))
+        if sentence.strip()
+    ]
+    if not sentences:
         return ""
-    return _SENTENCE_END.split(flat, maxsplit=1)[0].strip()
+    return next((s for s in sentences if not s[0].islower()), sentences[0])
