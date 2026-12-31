@@ -149,13 +149,31 @@ def _split_recursive(text: str, separators: tuple[str, ...], limit: int) -> list
     return pieces
 
 
+def _suffix(text: str, limit: int) -> str:
+    """Last *limit* characters of *text*, never starting inside a word.
+
+    A slice that lands mid-word moves forward to the next word. A run with no
+    whitespace at all (a URL, unspaced script) has no better boundary, so the
+    raw slice is kept rather than losing the overlap.
+    """
+    if limit <= 0:
+        return ""
+    if len(text) <= limit:
+        return text
+    tail = text[-limit:]
+    if text[-limit - 1].isspace() or tail[0].isspace():
+        return tail
+    boundary = re.search(r"\s+", tail)
+    return tail[boundary.end() :] if boundary else tail
+
+
 def _overlap_tail(pieces: list[str], overlap: int) -> list[str]:
     """Return the trailing pieces of an emitted chunk, up to *overlap* chars.
 
     When the final piece alone is longer than the overlap budget, its last
-    *overlap* characters are used. Overlap exists so a sentence straddling a
-    boundary is retrievable from both sides; it is not provenance, so cutting it
-    mid-word costs nothing.
+    *overlap* characters are used, starting at a word. Overlap exists so a
+    sentence straddling a boundary is retrievable from both sides, and it is
+    quoted back to readers along with the rest of the chunk.
     """
     if overlap <= 0 or not pieces:
         return []
@@ -167,7 +185,7 @@ def _overlap_tail(pieces: list[str], overlap: int) -> list[str]:
         tail.insert(0, piece)
         total += len(piece)
     if total > overlap and len(tail) == 1:
-        return [tail[0][-overlap:]]
+        return [_suffix(tail[0], overlap)]
     return tail
 
 
@@ -190,9 +208,9 @@ def _merge_pieces(pieces: list[str], chunk_size: int, chunk_overlap: int) -> lis
             # configured hard bound.
             available_overlap = chunk_size - len(piece)
             if current_len > available_overlap:
-                overlap_text = "".join(current)
-                current = [overlap_text[-available_overlap:]] if available_overlap > 0 else []
-                current_len = available_overlap
+                trimmed = _suffix("".join(current), available_overlap)
+                current = [trimmed] if trimmed else []
+                current_len = len(trimmed)
         current.append(piece)
         current_len += len(piece)
 
