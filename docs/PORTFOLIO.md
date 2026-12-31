@@ -67,7 +67,7 @@ cd production-rag
 
 Then open <http://localhost:8000/> and ask *why does hybrid search use reciprocal rank
 fusion?* for a cited answer, and *who won the Antarctic underwater chess championship?* for
-an explicit refusal. The [README](../README.md#try-it-free-0-no-api-key) covers the rest of
+an explicit refusal. The [usage guide](USAGE.md) covers the rest of
 the free path: ingest, the query API, both evaluation tiers, and regenerating the scorecard.
 
 ### What it is evidence of

@@ -1,0 +1,23 @@
+$ ./scripts/demo_setup.sh
+Demo ready: http://localhost:8000/
+1. Why does hybrid search use reciprocal rank fusion?
+2. Who won the Antarctic underwater chess championship?
+
+$ curl -s localhost:8000/v1/query -H 'content-type: application/json' -d '{"question":"Why does hybrid search use reciprocal rank fusion?"}' | jq '{refused, refusal_reason, answer, sources: [.citations[].source_path]}'
+{
+  "refused": false,
+  "refusal_reason": null,
+  "answer": "Runs a hybrid search by prefetching dense and BM25 sparse queries for an ISBN and fusing results with Reciprocal Rank Fusion [1]. ently parsing through complex PDF documents and delivering precise information can be a game-changer for any business [2].",
+  "sources": [
+    "qdrant/headless/snippets/text-search/hybrid-prefetch-rrf/_description.md",
+    "qdrant/examples/hybrid-search-llamaindex-jinaai.md"
+  ]
+}
+
+$ curl -s localhost:8000/v1/query -H 'content-type: application/json' -d '{"question":"Who won the Antarctic underwater chess championship?"}' | jq '{refused, refusal_reason, answer, sources: [.citations[].source_path]}'
+{
+  "refused": true,
+  "refusal_reason": "model_abstained",
+  "answer": "I could not find support for that in the indexed documents.",
+  "sources": []
+}

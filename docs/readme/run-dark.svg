@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 646" width="900" height="646" role="img" aria-label="the free demo, from a clean clone">
+<rect width="900" height="646" rx="12" fill="#0a2033"/>
+<path d="M0 12a12 12 0 0 1 12-12h876a12 12 0 0 1 12 12v24H0z" fill="#113049"/>
+<circle cx="22" cy="18" r="5" fill="#ff8f7a"/><circle cx="40" cy="18" r="5" fill="#ffc46b"/><circle cx="58" cy="18" r="5" fill="#b4ee7e"/>
+<text x="450.0" y="23" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,'JetBrains Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="12" fill="#93abbf">the free demo, from a clean clone</text>
+<g font-family="ui-monospace,SFMono-Regular,'JetBrains Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14">
+<text x="22" y="62" xml:space="preserve"><tspan fill="#ffc46b" font-weight="700">$ </tspan><tspan fill="#f3f8fc" font-weight="700">./scripts/demo_setup.sh</tspan></text>
+<text x="22" y="82" xml:space="preserve" fill="#c3d5e3">Demo ready: http://localhost:8000/</text>
+<text x="22" y="102" xml:space="preserve" fill="#c3d5e3">1. Why does hybrid search use reciprocal rank fusion?</text>
+<text x="22" y="122" xml:space="preserve" fill="#c3d5e3">2. Who won the Antarctic underwater chess championship?</text>
+<text x="22" y="142" xml:space="preserve" fill="#c3d5e3"></text>
+<text x="22" y="162" xml:space="preserve"><tspan fill="#ffc46b" font-weight="700">$ </tspan><tspan fill="#f3f8fc" font-weight="700">curl -s localhost:8000/v1/query -H 'content-type: application/json' -d '{"question":"Why does</tspan></text>
+<text x="22" y="182" xml:space="preserve" fill="#f3f8fc" font-weight="700">  hybrid search use reciprocal rank fusion?"}' | jq '{refused, refusal_reason, answer, sources:</text>
+<text x="22" y="202" xml:space="preserve" fill="#f3f8fc" font-weight="700">  [.citations[].source_path]}'</text>
+<text x="22" y="222" xml:space="preserve" fill="#c3d5e3">{</text>
+<text x="22" y="242" xml:space="preserve" fill="#c3d5e3">  "refused": false,</text>
+<text x="22" y="262" xml:space="preserve" fill="#c3d5e3">  "refusal_reason": null,</text>
+<text x="22" y="282" xml:space="preserve" fill="#c3d5e3">  "answer": "Runs a hybrid search by prefetching dense and BM25 sparse queries for an ISBN and</text>
+<text x="22" y="302" xml:space="preserve" fill="#c3d5e3">  fusing results with Reciprocal Rank Fusion [1]. ently parsing through complex PDF documents</text>
+<text x="22" y="322" xml:space="preserve" fill="#c3d5e3">  and delivering precise information can be a game-changer for any business [2].",</text>
+<text x="22" y="342" xml:space="preserve" fill="#c3d5e3">  "sources": [</text>
+<text x="22" y="362" xml:space="preserve" fill="#c3d5e3">    "qdrant/headless/snippets/text-search/hybrid-prefetch-rrf/_description.md",</text>
+<text x="22" y="382" xml:space="preserve" fill="#c3d5e3">    "qdrant/examples/hybrid-search-llamaindex-jinaai.md"</text>
+<text x="22" y="402" xml:space="preserve" fill="#c3d5e3">  ]</text>
+<text x="22" y="422" xml:space="preserve" fill="#c3d5e3">}</text>
+<text x="22" y="442" xml:space="preserve" fill="#c3d5e3"></text>
+<text x="22" y="462" xml:space="preserve"><tspan fill="#ffc46b" font-weight="700">$ </tspan><tspan fill="#f3f8fc" font-weight="700">curl -s localhost:8000/v1/query -H 'content-type: application/json' -d '{"question":"Who won</tspan></text>
+<text x="22" y="482" xml:space="preserve" fill="#f3f8fc" font-weight="700">  the Antarctic underwater chess championship?"}' | jq '{refused, refusal_reason, answer,</text>
+<text x="22" y="502" xml:space="preserve" fill="#f3f8fc" font-weight="700">  sources: [.citations[].source_path]}'</text>
+<text x="22" y="522" xml:space="preserve" fill="#c3d5e3">{</text>
+<text x="22" y="542" xml:space="preserve" fill="#c3d5e3">  "refused": true,</text>
+<text x="22" y="562" xml:space="preserve" fill="#c3d5e3">  "refusal_reason": "model_abstained",</text>
+<text x="22" y="582" xml:space="preserve" fill="#c3d5e3">  "answer": "I could not find support for that in the indexed documents.",</text>
+<text x="22" y="602" xml:space="preserve" fill="#c3d5e3">  "sources": []</text>
+<text x="22" y="622" xml:space="preserve" fill="#c3d5e3">}</text>
+</g>
+</svg>
