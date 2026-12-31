@@ -35,22 +35,18 @@
   <div class="banner" role="note">
     <strong>Contract / plumbing fixture — not SOTA, not quality, not billed.</strong>
     Deterministic local providers (<code>embedder=fake</code>, <code>llm=fake</code>,
-    <code>judge=none</code>). Ablation configs
-    <code>dense</code> / <code>sparse</code> / <code>hybrid</code> /
-    <code>hybrid_rerank</code> are <em>plumbing labels only</em> on the free path.
-    These numbers prove the evaluation pipeline and report contract work end-to-end.
-    They do <em>not</em> measure semantic retrieval or answer quality. Do not cite them
-    as a hosted baseline. Free-path program set: see
-    <code>data/eval/golden-free-path.jsonl</code> (n≥50) + difficulty predicates.
+    <code>judge=none</code>). These numbers prove the evaluation pipeline and report
+    contract work end-to-end. They do <em>not</em> measure semantic retrieval or answer
+    quality. Do not cite them as a hosted baseline.
   </div>
   <dl class="meta">
     <dt>billed</dt><dd><code>false</code></dd>
     <dt>n (golden items)</dt><dd>60</dd>
     <dt>cost_usd</dt><dd>0.0</dd>
-    <dt>generated_at</dt><dd>2026-08-11T20:00:59.789338+00:00</dd>
-    <dt>commit</dt><dd><code>04102b0dcf8d</code></dd>
+    <dt>generated_at</dt><dd>2026-12-31T12:43:06.523319+00:00</dd>
+    <dt>commit</dt><dd><code>7486133935bf</code></dd>
     <dt>corpus</dt><dd>data/corpus
-      (3048 docs / 8243 chunks)</dd>
+      (3048 docs / 8225 chunks)</dd>
     <dt>schema</dt><dd>v1</dd>
   </dl>
   <table>
@@ -67,7 +63,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr><th scope="row">dense</th><td>0.0600</td><td>0.0600</td><td>0.0200</td><td>0.0300</td><td>0.0000</td><td>0.0000</td><td>0.5667</td></tr><tr><th scope="row">hybrid</th><td>0.5000</td><td>0.4500</td><td>0.3667</td><td>0.3731</td><td>0.2100</td><td>0.0083</td><td>0.8333</td></tr><tr><th scope="row">hybrid_rerank</th><td>0.5000</td><td>0.4500</td><td>0.4483</td><td>0.4287</td><td>0.2800</td><td>0.0000</td><td>0.8333</td></tr><tr><th scope="row">sparse</th><td>0.5600</td><td>0.4900</td><td>0.4797</td><td>0.4598</td><td>0.3300</td><td>0.0164</td><td>0.8333</td></tr>
+      <tr><th scope="row">dense</th><td>0.1000</td><td>0.1000</td><td>0.0633</td><td>0.0726</td><td>0.0345</td><td>0.0133</td><td>0.5167</td></tr><tr><th scope="row">hybrid</th><td>0.5200</td><td>0.4700</td><td>0.3700</td><td>0.3781</td><td>0.2400</td><td>0.0164</td><td>0.8333</td></tr><tr><th scope="row">hybrid_rerank</th><td>0.5000</td><td>0.4500</td><td>0.4583</td><td>0.4361</td><td>0.2800</td><td>0.0000</td><td>0.8333</td></tr><tr><th scope="row">sparse</th><td>0.5600</td><td>0.4900</td><td>0.4807</td><td>0.4603</td><td>0.3300</td><td>0.0083</td><td>0.8333</td></tr>
     </tbody>
   </table>
   <footer>
