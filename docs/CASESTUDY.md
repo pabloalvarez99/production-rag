@@ -235,7 +235,7 @@ python tools/render_docs.py --check
 ```
 
 Full commands, including the scorecard sweep, are in
-[Try it free](../README.md#try-it-free-0-no-api-key); the checks a change is reviewed against
+[the usage guide](USAGE.md); the checks a change is reviewed against
 are in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Current limits and the next boundary

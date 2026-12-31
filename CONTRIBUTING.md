@@ -28,7 +28,7 @@ deterministic embedder, and serves the UI at <http://localhost:8000/>. Ask *why 
 search use reciprocal rank fusion?* for a cited answer, then *who won the Antarctic
 underwater chess championship?* for an explicit refusal.
 
-The [README](README.md#try-it-free-0-no-api-key) covers the rest of the free path: ingest
+The [usage guide](docs/USAGE.md) covers the rest of the free path: ingest
 and query over HTTP and the CLI, both evaluation tiers, and regenerating the scorecard
 artefact.
 

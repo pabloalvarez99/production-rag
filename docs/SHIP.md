@@ -6,7 +6,7 @@ cited answer without an account, a credential, or a billed call. One item is del
 open — a hosted-provider baseline run — and it is stated wherever a number appears rather
 than hidden.
 
-This page is the short version. The [README](../README.md) is the long one.
+This page is the short version. The [usage guide](USAGE.md) is the long one.
 
 ## Run it — the whole demo, no key
 
@@ -34,7 +34,7 @@ ignored.
 
 `docker compose down` stops the stack and keeps the vector volume. The rest of the
 credential-free path — ingest, the query API and CLI, both evaluation tiers, and regenerating
-the scorecard — is in [Try it free](../README.md#try-it-free-0-no-api-key).
+the scorecard — is in [the usage guide](USAGE.md).
 
 ## What CI proves on every push and pull request
 
@@ -66,7 +66,7 @@ metadata filters on every query path, fail closed · health, readiness, request 
 tracing seam that is off by default · two evaluation tiers with paired statistics · scorecard
 publication that fails closed.
 
-The [capability table](../README.md#what-runs-today) is the authority, with the file behind
+The [capability table](USAGE.md#what-runs-today) is the authority, with the file behind
 each row.
 
 ## What is not shipped
