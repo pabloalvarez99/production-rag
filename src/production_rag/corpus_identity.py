@@ -26,7 +26,7 @@ from production_rag.ingest.hashing import normalise_source_path, sha256_text
 from production_rag.ingest.loaders import iter_documents
 
 # Bump when chunk_document semantics change in a way that invalidates labels.
-CHUNKER_VERSION = "structural-markdown-v1"
+CHUNKER_VERSION = "structural-markdown-v2"
 
 
 @dataclass(frozen=True, slots=True)

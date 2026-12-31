@@ -6,6 +6,8 @@ the chunker guarantees.
 
 from __future__ import annotations
 
+import pytest
+
 from production_rag.config_loader import ChunkingConfig
 from production_rag.ingest.chunking import (
     build_embed_text,
@@ -250,3 +252,19 @@ def test_chunking_is_deterministic() -> None:
     first, _ = chunk_document(document, CONFIG)
     second, _ = chunk_document(document, CONFIG)
     assert [chunk.point_id for chunk in first] == [chunk.point_id for chunk in second]
+
+
+@pytest.mark.parametrize("next_piece", [40, 130])
+def test_overlap_never_starts_inside_a_word(next_piece: int) -> None:
+    # The overlap is part of the chunk a citation quotes back, so a character
+    # slice reads as "ently parsing through ..." to whoever asked.
+    config = ChunkingConfig(chunk_size=160, chunk_overlap=50, min_chunk_chars=0)
+    first = "Searching manuals efficiently and consistently while parsing documents " * 2
+    text = first.strip() + "\n\n" + "word " * (next_piece // 5)
+    vocabulary = set(text.split())
+
+    chunks = split_text(text, config)
+
+    assert len(chunks) > 1
+    assert all(len(chunk) <= config.chunk_size for chunk in chunks)
+    assert all(chunk.split()[0] in vocabulary for chunk in chunks)
