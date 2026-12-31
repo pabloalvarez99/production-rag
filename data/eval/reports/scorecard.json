@@ -4,14 +4,14 @@
       "a": "dense",
       "b": "sparse",
       "ci95": [
-        -0.55,
-        -0.3
+        -0.5167,
+        -0.25
       ],
-      "delta": -0.4167,
+      "delta": -0.3833,
       "mcnemar": {
-        "a_only": 0,
-        "b_only": 25,
-        "p_exact": 0.0
+        "a_only": 1,
+        "b_only": 24,
+        "p_exact": 2e-06
       },
       "metric": "hit_at_5",
       "n": 60,
@@ -24,13 +24,13 @@
       "b": "sparse",
       "ci95": [
         -1.0,
-        -0.7
+        -0.5
       ],
-      "delta": -0.9,
+      "delta": -0.8,
       "mcnemar": {
         "a_only": 0,
-        "b_only": 9,
-        "p_exact": 0.003906
+        "b_only": 8,
+        "p_exact": 0.007812
       },
       "metric": "hit_at_5",
       "n": 10,
@@ -43,11 +43,11 @@
       "b": "sparse",
       "ci95": [
         0.0,
-        0.0
+        0.3
       ],
-      "delta": 0.0,
+      "delta": 0.1,
       "mcnemar": {
-        "a_only": 0,
+        "a_only": 1,
         "b_only": 0,
         "p_exact": 1.0
       },
@@ -137,14 +137,14 @@
       "a": "hybrid",
       "b": "sparse",
       "ci95": [
-        -0.1333,
-        0.0167
+        -0.1167,
+        0.05
       ],
-      "delta": -0.05,
+      "delta": -0.0333,
       "mcnemar": {
-        "a_only": 1,
+        "a_only": 2,
         "b_only": 4,
-        "p_exact": 0.375
+        "p_exact": 0.6875
       },
       "metric": "hit_at_5",
       "n": 60,
@@ -176,11 +176,11 @@
       "b": "sparse",
       "ci95": [
         0.0,
-        0.0
+        0.3
       ],
-      "delta": 0.0,
+      "delta": 0.1,
       "mcnemar": {
-        "a_only": 0,
+        "a_only": 1,
         "b_only": 0,
         "p_exact": 1.0
       },
@@ -402,50 +402,50 @@
   ],
   "configs": {
     "dense": {
-      "citation_precision": 0.0,
-      "hit_at_5": 0.06,
-      "invalid_marker_rate": 0.0,
-      "mrr": 0.02,
-      "ndcg_at_5": 0.03,
-      "recall_at_5": 0.06,
-      "refusal_accuracy": 0.5667
+      "citation_precision": 0.0345,
+      "hit_at_5": 0.1,
+      "invalid_marker_rate": 0.0133,
+      "mrr": 0.0633,
+      "ndcg_at_5": 0.0726,
+      "recall_at_5": 0.1,
+      "refusal_accuracy": 0.5167
     },
     "hybrid": {
-      "citation_precision": 0.21,
-      "hit_at_5": 0.5,
-      "invalid_marker_rate": 0.0083,
-      "mrr": 0.3667,
-      "ndcg_at_5": 0.3731,
-      "recall_at_5": 0.45,
+      "citation_precision": 0.24,
+      "hit_at_5": 0.52,
+      "invalid_marker_rate": 0.0164,
+      "mrr": 0.37,
+      "ndcg_at_5": 0.3781,
+      "recall_at_5": 0.47,
       "refusal_accuracy": 0.8333
     },
     "hybrid_rerank": {
       "citation_precision": 0.28,
       "hit_at_5": 0.5,
       "invalid_marker_rate": 0.0,
-      "mrr": 0.4483,
-      "ndcg_at_5": 0.4287,
+      "mrr": 0.4583,
+      "ndcg_at_5": 0.4361,
       "recall_at_5": 0.45,
       "refusal_accuracy": 0.8333
     },
     "sparse": {
       "citation_precision": 0.33,
       "hit_at_5": 0.56,
-      "invalid_marker_rate": 0.0164,
-      "mrr": 0.4797,
-      "ndcg_at_5": 0.4598,
+      "invalid_marker_rate": 0.0083,
+      "mrr": 0.4807,
+      "ndcg_at_5": 0.4603,
       "recall_at_5": 0.49,
       "refusal_accuracy": 0.8333
     }
   },
-  "generated_at": "2026-08-11T20:00:59.789338+00:00",
+  "generated_at": "2026-12-31T12:43:06.523319+00:00",
   "provenance": {
     "billed": false,
     "bootstrap_resamples": 10000,
     "bootstrap_seed": 20260811,
-    "commit": "04102b0dcf8d348ea8a452a82258e223e0edec08",
+    "commit": "7486133935bf002ba44f8ccc01315bbd14d16be8",
     "corpus": {
-      "chunks": 8243,
+      "chunks": 8225,
       "documents": 3048,
       "path": "data/corpus"
     },
@@ -503,7 +503,7 @@
     "lexical_only": {
       "configs": {
         "dense": {
-          "hit_at_5": 0.0
+          "hit_at_5": 0.1
         },
         "hybrid": {
           "hit_at_5": 0.9
@@ -560,10 +560,10 @@
     "paraphrase_only": {
       "configs": {
         "dense": {
-          "hit_at_5": 0.0
+          "hit_at_5": 0.1
         },
         "hybrid": {
-          "hit_at_5": 0.0
+          "hit_at_5": 0.1
         },
         "hybrid_rerank": {
           "hit_at_5": 0.0

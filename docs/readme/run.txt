@@ -7,10 +7,10 @@ $ curl -s localhost:8000/v1/query -H 'content-type: application/json' -d '{"ques
 {
   "refused": false,
   "refusal_reason": null,
-  "answer": "Runs a hybrid search by prefetching dense and BM25 sparse queries for an ISBN and fusing results with Reciprocal Rank Fusion [1]. ently parsing through complex PDF documents and delivering precise information can be a game-changer for any business [2].",
+  "answer": "Runs a hybrid search by prefetching dense and BM25 sparse queries for an ISBN and fusing results with Reciprocal Rank Fusion [1]. The same query, restricted to the available fields, now generates better criteria, as it doesn't try to filter by the fields that don't exist in the collection [2].",
   "sources": [
     "qdrant/headless/snippets/text-search/hybrid-prefetch-rrf/_description.md",
-    "qdrant/examples/hybrid-search-llamaindex-jinaai.md"
+    "qdrant/search-precision/automate-filtering-with-llms.md"
   ]
 }
 
