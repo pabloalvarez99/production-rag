@@ -31,9 +31,9 @@ usually the bug.
 
 ## Reporting a vulnerability
 
-Use GitHub's private vulnerability reporting: the repository's **Security** tab →
-**Report a vulnerability**. That keeps the details out of public view while the issue is
-open.
+If the repository's **Security** tab offers "Report a vulnerability", use it. If it does not,
+open an issue that only says you have a security report, with no details, and a private channel
+will be arranged.
 
 Please include the affected path or endpoint, the exact request or command, what happened,
 and what you expected. A minimal reproduction against the free local path is ideal.
@@ -74,7 +74,7 @@ The service is built to be read and run locally. The following are stated positi
 reporting them as findings is not necessary:
 
 - **No authentication, no authorization, no rate limiting.** These are named as out of
-  scope in the README's capability table and assigned to a later project in the series.
+  scope in the [capability table](docs/USAGE.md#what-runs-today) and assigned to a later project in the series.
   Anyone who can reach the port can query the service.
 - **The container binds `0.0.0.0`** so the host can reach it through Compose. Do not expose
   the published port to an untrusted network.
