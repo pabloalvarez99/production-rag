@@ -143,18 +143,21 @@ eval-ablation-fake: ## Compare dense/sparse/hybrid/hybrid+rerank(fake) offline
 
 eval-tier1: ## Run the free deterministic retrieval tier [EVAL_ARGS="..."]
 	$(COMPOSE) run --rm \
+		--user "$$(id -u):$$(id -g)" \
 		-v "$(CURDIR)/data/eval/reports:/app/data/eval/reports" \
 		$(API) $(EVAL) --tier 1 --embedder fake \
 		--report $(EVAL_REPORT_DIR)/tier1.json $(EVAL_ARGS)
 
 eval-tier2-fake: ## Run answer-tier structural checks with fake LLM/judge (no keys)
 	$(COMPOSE) run --rm \
+		--user "$$(id -u):$$(id -g)" \
 		-v "$(CURDIR)/data/eval/reports:/app/data/eval/reports" \
 		$(API) $(EVAL) --tier 2 --embedder fake --llm fake \
 		--report $(EVAL_REPORT_DIR)/tier2-fake.json $(EVAL_ARGS)
 
 eval-all-fake: ## Run both tiers with fake providers (plumbing, not quality)
 	$(COMPOSE) run --rm \
+		--user "$$(id -u):$$(id -g)" \
 		-v "$(CURDIR)/data/eval/reports:/app/data/eval/reports" \
 		$(API) $(EVAL) --tier all --embedder fake --llm fake \
 		--report $(EVAL_REPORT_DIR)/all-fake.json $(EVAL_ARGS)
